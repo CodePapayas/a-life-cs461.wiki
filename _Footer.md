@@ -1,0 +1,1 @@
+&copy; A-Life Challenge Team 2025
