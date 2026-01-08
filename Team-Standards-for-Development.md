@@ -5,7 +5,10 @@
 ## Coding Standards
 
 ## Testing Plan & How to Run Tests
- `Testing - Doctest`
+ `
+Testing - Doctest
+Linting - clang-tidy
+  `
 
 ## Branching & Release
 
