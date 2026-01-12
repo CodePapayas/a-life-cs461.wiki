@@ -5,3 +5,6 @@ Artificial life simulations often struggle to balance complexity with scalabilit
 
 # Diagrams
 <img width="743" height="586" alt="image" src="https://github.com/user-attachments/assets/023d5db4-a392-4f3e-bdc9-0e16483aaf30" />
+> Diagram of proposed system architecture
+<img width="613" height="831" alt="image" src="https://github.com/user-attachments/assets/e8e873b1-34aa-4649-a0c9-07217c5169bd" />
+> State management flow diagram
