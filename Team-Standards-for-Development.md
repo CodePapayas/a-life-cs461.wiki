@@ -61,6 +61,6 @@ Branching occurs for feature development purposes, going through testing and ver
 
 ## Coding Review
 
-Code review occurs after testing.
+Code review occurs after testing and before merging, in order to potentially catch any potential issues missed during the linting and testing, or to identify areas of optimization or needed clarity.
 
 ## CI/CD
