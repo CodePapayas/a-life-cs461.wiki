@@ -31,6 +31,23 @@ Original comments are denoted with '//...'
 
 Classes and functions should have comments summarizing the purpose or contents of the class/function, with listed parameter inputs and outputs.
 
+	class FooBar{
+		// example class for formatting demonstration
+		const double FOO = 	3.1416;
+		float foo_bar = 	25.0f;
+	
+		struct Vector2{
+			int x, y;
+		}
+	
+		double badFoo(){
+			// Description: 
+			// Inputs: 		
+			// Outputs: 	
+		
+		}
+	}
+
 ## Testing Plan & How to Run Tests
 
 - Testing - Doctest
