@@ -61,4 +61,6 @@ Branching occurs for feature development purposes, going through testing and ver
 
 ## Coding Review
 
+Code review occurs after testing.
+
 ## CI/CD
