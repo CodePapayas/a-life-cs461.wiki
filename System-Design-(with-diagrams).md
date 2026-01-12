@@ -11,3 +11,9 @@ Diagram of proposed system architecture
 <img width="613" height="831" alt="image" src="https://github.com/user-attachments/assets/e8e873b1-34aa-4649-a0c9-07217c5169bd" />
 
 State management flow diagram
+
+<img width="805" height="511" alt="image" src="https://github.com/user-attachments/assets/3ef4652e-613d-4a5b-bada-7a0a55a1bd99" />
+
+Terrain design
+
+
