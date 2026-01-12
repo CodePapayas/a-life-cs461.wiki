@@ -55,6 +55,10 @@ Classes and functions should have comments summarizing the purpose or contents o
 
 ## Branching & Release
 
+For branching and releasing, GitHub will be the go-to platform for the project.
+
+Branching occurs for feature development purposes, going through testing and verification before being pushed to the main branch.
+
 ## Coding Review
 
 ## CI/CD
