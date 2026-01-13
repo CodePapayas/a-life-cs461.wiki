@@ -1,5 +1,6 @@
 # Release Plan
 
+Current release plan is TBD, but will likely be with each major milestone.
 
 # Notes
 
