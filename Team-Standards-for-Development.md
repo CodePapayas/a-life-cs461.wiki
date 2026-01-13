@@ -64,3 +64,30 @@ Branching occurs for feature development purposes, going through testing and ver
 Code review occurs after testing and before merging, in order to potentially catch any potential issues missed during the linting and testing, or to identify areas of optimization or needed clarity.
 
 ## CI/CD
+
+### Overview
+
+Automated quality assurance and testing pipeline ensuring code quality and correctness.
+
+### Pipelines
+
+**Linting (lint.yml)**
+- Static analysis via clang-tidy
+- Fails on errors, warnings informational
+- Triggers: PR, push to main
+
+**Testing (test.yml)**
+- GCC 13, Ubuntu, Debug build with coverage
+- doctest framework for engine logic
+- lcov coverage generation → Codecov reporting
+- Triggers: PR, push to main
+
+### Dependencies
+
+- vcpkg: SDL3, OpenGL headers (cached)
+- Submodule: Dear ImGui
+- Standard library + custom NN implementation (3-layer tanh, forward pass only)
+
+### Scope
+
+Tests cover engine logic only. Graphics/rendering excluded (requires visual validation).
