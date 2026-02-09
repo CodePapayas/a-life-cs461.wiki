@@ -21,6 +21,8 @@ Finally, at the very end of the tick, the biology will update itself. It will ru
 
 #### ALPHA
 
+***
+
 The genome is greatly simplified in our alpha. The genome is a series of normalized floats that represent how good an entity is at something. On reproduction, these floats are truncated to 5 digits and each digit is converted to a 16 bit word. These are all concatenated together to form the entire  genome. Mutations occur as bit flips on this genome.
 
 #### BETA
