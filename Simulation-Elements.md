@@ -90,4 +90,86 @@ Genetics largely determine the initial structure of the brain. Weights and biase
 
 # Environment
 
+The environment is a component of the simulation responsible for providing constraints and resources to the agent's surroundings in order to drive interaction and promote evolution through subjecting them to unique difficulties. The environment, in its most basic form, is a 2D array of values that represents some aspect of the surrounding. For our project, we have complicated this concept slightly by adding chunks and tiles, but functionally it acts the same as it's simplification.
 
+Creating and using the environment can be done through utilizing the "Environment" class to initialize a new environment, recommended as so:
+```
+#include "Environment.h"
+
+Environment *env = new Environment(); // construct the current environment.
+```
+
+The current structure of the environment, as of 2/9/2026, is as follows:
+The Environment is comprised of Chunks, a Chunk is comprised of Tiles, a Tile holds data associated with the environment.
+
+## Chunk
+
+Chunks are a container for multiple tiles, their current necessity in the project is still yet-to-be-decided, and this section may see a rework or removal in the future. In initial concepting, these were intended to be utilized to manage environmental data at scale, by only reading/generating/updating tiles in active chunks. Due to their tentative nature at this time, this section can be overlooked.
+
+## Tile
+
+A tile is a singular element of the 2D array, responsible for holding the values of the environment that arbitrarily represent whatever is needed of the information inside. Accessing information from a tile can be done like so:
+
+```
+#include "Environment.h"
+#include "MathVector.hpp"
+
+Environment *env = new Environment(); // construct the current environment.
+int x, y;                             // integer values for the desired tile to be accessed.
+double value = env->getTileValue(Vector2d(x,y));
+```
+
+### MathVector class
+
+The MathVector class is intended as a placeholder class until OpenGL is implemented, and is an attempt at a more intuitive way of storing and referencing coordinate positions on the environment. It is functionally a ```{float, float}``` tuple, with the addition of the ```dot()``` function for dot product vector calculation in the PerlinNoise class.
+
+## Noise
+
+Noise, in the context of the Environment class, is random, irrelevant, and meaningless data. We utilize a form of noise in this project, Perlin noise, to generate a widely varied, pseudo-random range of values that broadly mimic natural displacements. This is not "true" noise, as it involves sampling values from a table and associated vectors to generate the appearance of randomness, and will eventually repeat itself if sampled enough. Similarly, if given the same table of values on different runtimes, the noise will be the same for both iterations.
+
+Sources for the code used can be found in the associated PerlinNoise.cpp file, or under the [Credits](https://github.com/CodePapayas/a-life-cs461/wiki/Licenses-&-Credits#credits) section.
+
+### Using Perlin Noise
+
+Same as the to the Environment class, the PerlinNoise class must be constructed before it can be sampled for values.
+
+```
+#include "PerlinNoise.hpp"
+
+PerlinNoise noise = PerlinNoise();
+```
+
+This generates the permutation table that the noise will be generated and sampled from.
+Sampling the noise is as simple as so:
+
+```
+noise.SampleNoiseLayered(Vector2d(x,y));
+```
+
+...which returns a double value for the noise at the specified vector position.
+
+<img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/89291590-b5bc-455a-b40a-c69ea09bf588" />
+
+Displayed as a .bmp file in black and white, it looks like this. Each pixel is a value sampled from the noise at that respective x,y position on the image.
+(Note: The amplitude needed to be bumped up to 100 for the noise to be visible.)
+
+By default, the noise returned has an octave of 1, a frequency of 1, and an amplitude of 1, ensuring the noise is as close as possible to its original value, however, this lacks granular detail and can be seen as being "too smooth" up close, and "too small" for visual understanding.
+
+To get a better result, we can set a new frequency, amplitude, and the number of octaves we want to sample. This can be done by utilizing the respective setters for each attribute.
+
+```
+#include "PerlinNoise.hpp"
+
+PerlinNoise2d noise = PerlinNoise2d();
+noise.SetFrequency(1);
+noise.SetAmplitude(200);
+noise.SetOctaves(8);
+
+noise.SampleNoiseLayered(Vector2d(x,y));
+```
+
+By changing up the frequency, amplitudes, and octaves, we can modify the end value to create far more desirable results. For each octave, we sample the current position * frequency, then multiply the result by the amplitude and add it to the previous octave sample, then reduce the amplitude by half and double the frequency until we have done all octaves. For the following example, I set the frequency to 0.01, the amplitude to 200, and the octaves to 8. 
+
+<img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/cece42aa-7c3b-4bc1-b6cd-1911791dd9a0" />
+
+Displaying it as a .bmp again, the result appears a lot more 'natural', and fitting of an environment. Full integration of perlin noise into the environment is still needed, but at current, we can iterate through each tile of the environment, sample the noise, and store it in the tile after the environment is constructed.
