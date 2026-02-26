@@ -52,3 +52,6 @@ ex.
 // Suppose we had an Entity already created with the name Sam
 Sam.biology_add_chemical("Chem 1", .5) // Adds .5 of chemical 1 to sams biology.
 Sam.biology_rem_chemical("Chem 1", .24) // Removes .24 of chemical 1 from sams biology```
+
+* __biology_eat__
+  * Has the organism consume a quantity of food. The net amount of energy gained is affected by the genetic traits of the organism.
