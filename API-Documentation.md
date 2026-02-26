@@ -12,22 +12,25 @@ coming soon
 
 Parameters that affect the underlying properties of the organism. located in biology_constants.hpp.
 
-* ENERGY_DRAIN_COEFFICIENT
+* __ENERGY_DRAIN_COEFFICIENT__
   * Double
   * Default value: TBD
   * Affects how much energy is drained at the end of every simulation tick. Recommended values are below .5.
 
-* TERRAIN_ENERGY_COEFFICIENT
+* __TERRAIN_ENERGY_COEFFICIENT__
   * Double
   * Default value: TBD
   * Affects how much energy is lost when executing a move action.
 
-* TERRAIN_WATER_COEFFICIENT
+* __TERRAIN_WATER_COEFFICIENT__
   * Double
   * Default value: TBD
   * Affects how much water is lost when executing a movement action
 
-* HEALTH_COEFFICIENT
+* __HEALTH_COEFFICIENT__
   * Double
   * Default value: TBD
   * Affects how much health is lost or gained at the end of every simulation tick. 
+
+#### Methods
+
