@@ -34,3 +34,21 @@ Parameters that affect the underlying properties of the organism. located in bio
 
 #### Methods
 
+* __set_coordinates__
+  * Sets the x and y position of the organism. Due to this being stored on the entity, it can cause desync between sim state or issues of multiple entities in the same space.
+  * ex: entity->set_coordinates(<2,-1>)
+
+* __get_coordinates__
+  * Returns the current coordinates as a 2d vector of <x,y>.
+
+* __biology_add_chemical__
+  * adds a quantity of a given chemical to the entity's biology. Calls add_chemical within Biology.
+
+* __biology_rem_chemical__
+  * removes a quantity of a given chemical from the entity's biology. Calls add_chemical within Biology.
+
+ex.
+```c++
+// Suppose we had an Entity already created with the name Sam
+Sam.biology_add_chemical("Chem 1", .5) // Adds .5 of chemical 1 to sams biology.
+Sam.biology_rem_chemical("Chem 1", .24) // Removes .24 of chemical 1 from sams biology```
