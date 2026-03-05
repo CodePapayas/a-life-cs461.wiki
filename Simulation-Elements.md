@@ -90,21 +90,17 @@ Genetics largely determine the initial structure of the brain. Weights and biase
 
 # Environment
 
-The environment is a component of the simulation responsible for providing constraints and resources to the agent's surroundings in order to drive interaction and promote evolution through subjecting them to unique difficulties. The environment, in its most basic form, is a 2D array of values that represents some aspect of the surrounding. For our project, we have complicated this concept slightly by adding chunks and tiles, but functionally it acts the same as it's simplification.
+The environment is a component of the simulation responsible for providing constraints and resources to the agent's surroundings in order to drive interaction and promote evolution through subjecting them to unique difficulties. The environment, in its most basic form, is a 2D array of values that represents some aspect of the surrounding.
 
 Creating and using the environment can be done through utilizing the "Environment" class to initialize a new environment, recommended as so:
 ```
 #include "Environment.h"
 
-Environment *env = new Environment(); // construct the current environment.
+int size_x, size_y;
+Environment *env = new Environment(size_x, size_y); // construct the current environment.
 ```
 
-The current structure of the environment, as of 2/9/2026, is as follows:
-The Environment is comprised of Chunks, a Chunk is comprised of Tiles, a Tile holds data associated with the environment.
-
-## Chunk
-
-Chunks are a container for multiple tiles, their current necessity in the project is still yet-to-be-decided, and this section may see a rework or removal in the future. In initial concepting, these were intended to be utilized to manage environmental data at scale, by only reading/generating/updating tiles in active chunks. Due to their tentative nature at this time, this section can be overlooked.
+An environment is comprised of Tile objects containing a dynamic number of values that represent whatever is needed by the agent.
 
 ## Tile
 
@@ -114,7 +110,8 @@ A tile is a singular element of the 2D array, responsible for holding the values
 #include "Environment.h"
 #include "MathVector.hpp"
 
-Environment *env = new Environment(); // construct the current environment.
+int size_x, size_y;
+Environment *env = new Environment(size_x, size_y); // construct the current environment to the specified size.
 int x, y;                             // integer values for the desired tile to be accessed.
 double value = env->getTileValue(Vector2d(x,y));
 ```
@@ -150,7 +147,7 @@ noise.SampleNoiseLayered(Vector2d(x,y));
 
 <img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/89291590-b5bc-455a-b40a-c69ea09bf588" />
 
-Displayed as a .bmp file in black and white, it looks like this. Each pixel is a value sampled from the noise at that respective x,y position on the image.
+Displayed as a .bmp file in black and white, it looks like this. Each pixel is a value sampled from the noise at that respective (x,y) position on the image.
 (Note: The amplitude needed to be bumped up to 100 for the noise to be visible.)
 
 By default, the noise returned has an octave of 1, a frequency of 1, and an amplitude of 1, ensuring the noise is as close as possible to its original value, however, this lacks granular detail and can be seen as being "too smooth" up close, and "too small" for visual understanding.
