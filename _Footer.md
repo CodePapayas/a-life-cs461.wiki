@@ -1,1 +1,1 @@
-&copy; A-Life Challenge Team 2025
+&copy; A-Life Challenge Team 2025 - 2026
