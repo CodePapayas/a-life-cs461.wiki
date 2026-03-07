@@ -145,8 +145,6 @@ noise.SampleNoiseLayered(Vector2d(x,y));
 
 ...which returns a double value for the noise at the specified vector position.
 
-<img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/89291590-b5bc-455a-b40a-c69ea09bf588" />
-
 Displayed as a .bmp file in black and white, it looks like this. Each pixel is a value sampled from the noise at that respective (x,y) position on the image.
 (Note: The amplitude needed to be bumped up to 100 for the noise to be visible.)
 
@@ -165,8 +163,129 @@ noise.SetOctaves(8);
 noise.SampleNoiseLayered(Vector2d(x,y));
 ```
 
-By changing up the frequency, amplitudes, and octaves, we can modify the end value to create far more desirable results. For each octave, we sample the current position * frequency, then multiply the result by the amplitude and add it to the previous octave sample, then reduce the amplitude by half and double the frequency until we have done all octaves. For the following example, I set the frequency to 0.01, the amplitude to 200, and the octaves to 8. 
+By changing up the frequency, amplitudes, and octaves, we can modify the end value to create far more desirable results. For each octave, we sample the current position * frequency, then multiply the result by the amplitude and add it to the previous octave sample, then reduce the amplitude by half and double the frequency until we have done all octaves. For the following example, I set the frequency to 0.01, the amplitude to 200, and the octaves to 8.
 
-<img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/cece42aa-7c3b-4bc1-b6cd-1911791dd9a0" />
+# Resources
+
+Resources are consumable energy sources distributed across the simulation grid. Agents must locate and consume resources to maintain their energy and water levels. The resource system is designed to reward active foraging behavior and to create spatial pressure that drives movement and evolution.
+
+## ResourceNode
+
+A ResourceNode represents a single source of energy at a fixed position on the grid. Each node has a type (FOOD, WATER, MINERAL, PLANT, or CUSTOM), a current energy value, and a maximum capacity. Non-renewable nodes deplete permanently once consumed. Renewable nodes regenerate at 1% of their maximum energy per tick, and persist in the simulation even when empty so they can recover over time.
+
+Every node is assigned a unique monotonically increasing ID at construction, which is used by the persistence system to track individual resources across save and load cycles.
+
+```cpp
+#include "resource_node.h"
+
+ResourceManager mgr;
+ResourceNode* food = mgr.createResource({5, 10}, ResourceType::FOOD, 0.8, /*renewable=*/true);
+
+food->consume(0.3);  // Returns actual consumed amount (may be less if near empty)
+food->update(1.0);   // Regenerate based on time delta
+```
+
+## ResourceManager
+
+The ResourceManager owns all ResourceNode instances in the simulation and provides spatial query methods used by agent perception and the AI decision loop. Resources are held via `unique_ptr` so the manager is the sole owner, and non-owning raw pointers are handed out for read or consume operations.
+
+### Spatial Queries
+
+Two distance functions are used depending on context. Manhattan distance is used for `isInRange` checks (grid-aligned movement), while Euclidean distance is used for `findNearestResource` to give smooth proximity ordering.
+
+`findResourcesInRange` returns all non-depleted resources within a given interaction radius. `findNearestResource` returns the single closest non-depleted resource, with an optional maximum range cap (0 = unlimited). Both skip depleted non-renewable nodes automatically.
+
+### Lifecycle Management
+
+`removeDepletedResources` applies the erase-remove idiom to clear out non-renewable nodes that have reached zero energy. Renewable nodes are intentionally retained even when empty, as they will eventually regenerate.
+
+# Persistence
+
+The persistence system saves and loads the full simulation state to and from a PostgreSQL database, enabling long-running experiments to survive restarts and providing a historical record for visualization and analysis.
+
+## SaveManager
+
+The SaveManager handles all database I/O for saving and loading simulation state. It serializes agents (position, energy, genome, fitness statistics), resource nodes (position, type, energy, renewability), environment dimensions, and the circular buffer of recent tick history. Saves are performed inside a single database transaction: existing data for the target slot is deleted and replaced atomically to prevent partial writes.
+
+Slots are identified by a string name. The same slot name can be saved to multiple times; each save replaces the previous contents of that slot.
+
+```cpp
+auto db = std::make_shared<DBConnector>(DBConnectionParams::fromEnv());
+auto sm = std::make_shared<SaveManager>(db);
+sm->initSchema("db/schema.sql");  // Idempotent — safe to call on every startup
+
+SimulationSavePayload payload;
+payload.slotName    = "manual_save_1";
+payload.description = "Before reproduction event";
+payload.tick        = sim.currentTick();
+payload.agents      = buildAgentSnapshots();
+payload.resources   = mgr.getAllResources();
+
+sm->save(payload);
+```
+
+## AutoSave
+
+The AutoSave system wraps SaveManager with a tick-driven rotating slot pool. It is configured with an interval (save every N ticks) and a maximum pool size. When the pool is full the oldest slot is overwritten, so only the most recent N auto-saves are retained at any time.
+
+AutoSave is designed to be called unconditionally on every tick. It only performs a save when the interval is due, and only invokes the payload builder lambda at that point, avoiding the cost of snapshotting state on every tick.
+
+```cpp
+AutoSaveConfig cfg;
+cfg.intervalTicks = 3;
+cfg.maxAutoSaves  = 5;
+cfg.slotPrefix    = "autosave";
+
+auto autoSave = std::make_shared<AutoSave>(sm, /*loadConfigFromDB=*/false);
+autoSave->configure(cfg);
+sim.enableAutoSave(autoSave);
+
+// Inside the tick loop:
+autoSave->tick(currentTick, [&]() {
+    return buildPayload(sim, mgr);
+});
+```
+
+## Database Schema
+
+The schema is defined in `db/schema.sql` and applied once via `SaveManager::initSchema`. All `CREATE TABLE` statements use `IF NOT EXISTS`, making the schema idempotent across restarts. The primary tables are:
+
+* `save_slots` — one row per named save with metadata (tick, timestamp, world dimensions, aggregate statistics)
+* `agents` — one row per agent per save slot containing position, energy, genome bytes, and fitness metrics
+* `resources` — one row per resource node per save slot containing position, type, energy levels, and renewability flag
+* `tick_history` — serialized circular buffer entries for recent tick state snapshots
+* `auto_save_config` — persisted auto-save settings so configuration survives restarts
+
+# Data Visualization
+
+The data visualization module reads simulation history from the database and renders it as terminal-based ASCII charts. It is decoupled from the simulation runtime, running as a separate executable that polls the database independently.
+
+## DataVisualizer
+
+DataVisualizer queries the `save_slots` table to build a time series of simulation snapshots. It renders two ASCII line charts: agent count over time and total environment energy over time. Data can also be exported to CSV for analysis in external tools.
+
+```cpp
+auto db = std::make_shared<DBConnector>(DBConnectionParams::fromEnv());
+DataVisualizer viz(db);
+
+auto history = viz.fetchHistory(/*limit=*/60);
+viz.plotAgentCount(history);
+viz.plotTotalEnergy(history);
+viz.exportToCSV(history, "simulation_stats_out.csv");
+```
+
+## LiveVisualizer
+
+LiveVisualizer combines DataVisualizer with a polling loop to produce a continuously updating terminal dashboard. It clears the screen and redraws the summary table and ASCII charts at a configurable interval. The process blocks until interrupted with Ctrl+C.
+
+The live visualizer and the main simulation executable are run simultaneously in separate terminals, allowing real-time observation of a running simulation without modifying the simulation process itself.
+
+```
+# Terminal 1 — run the simulation (from project root)
+./build_main/main_exe
+
+# Terminal 2 — watch it live (defaults: poll every 2s, show last 60 ticks)
+./build_main/data_visualization/live_visualizer_tool 2 60
+```
 
 Displaying it as a .bmp again, the result appears a lot more 'natural', and fitting of an environment. Full integration of perlin noise into the environment is still needed, but at current, we can iterate through each tile of the environment, sample the noise, and store it in the tile after the environment is constructed.
