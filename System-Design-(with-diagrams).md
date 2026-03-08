@@ -16,7 +16,7 @@ State management flow diagram
 
 Terrain design
 
-<img width="2816" height="1536" alt="neural network design chart" src="https://github.com/user-attachments/assets/da54d508-5daf-48c0-b3ac-be7f52ef32b4" />
+<img width="1280" height="1800" alt="neural network design chart" src="https://github.com/user-attachments/assets/da54d508-5daf-48c0-b3ac-be7f52ef32b4" />
 
 Neural Network Design
 
