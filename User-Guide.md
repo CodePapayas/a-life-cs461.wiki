@@ -1,6 +1,7 @@
-# Getting Started
-
 ## Alpha User Guide: [Download PDF](alife_alpha_user_guide.pdf)
+
+
+# Getting Started
 
 This guide covers how to build and run the A-Life simulation and its associated tools.
 
