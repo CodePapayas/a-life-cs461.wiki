@@ -165,7 +165,7 @@ noise.SampleNoiseLayered(Vector2d(x,y));
 
 By changing up the frequency, amplitudes, and octaves, we can modify the end value to create far more desirable results. For each octave, we sample the current position * frequency, then multiply the result by the amplitude and add it to the previous octave sample, then reduce the amplitude by half and double the frequency until we have done all octaves. For the following example, I set the frequency to 0.01, the amplitude to 200, and the octaves to 8.
 
-# Temperature & Moisture
+## Temperature & Moisture
 
 Temperature and moisture values are available within the environment as well, adding extra conditions and loose "biome"-esque aspects to the environment. Temperature and moisture are generated from noise, similar to already-existing arbitrary height values. There is a key difference to temperature from height and moisture though, it has a dynamic aspect that is updated every tick. At simulation initialization, every tile is populated with a value for the baseline average temperature and a multiplier for that tile, each tick, a positional value is incremented diagonally, and the values from the previous temperature noise are sampled, then multiplied and added to the base to give variance to the tile's temperature each tick, giving the appearance of 'moving' temperature noise. The temperature and moisture values can be integrated into the agents as further external stimuli and pressures.
 
